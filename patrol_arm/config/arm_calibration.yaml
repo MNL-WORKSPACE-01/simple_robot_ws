@@ -1,0 +1,16 @@
+# Hand-measured tool-tip offsets, in the gripperframe's *local* coordinate frame
+# (not base frame) - see arm_kinematics.IKModel.solve() for why local offsets are
+# used: they stay correct no matter which way the gripper is pointing.
+#
+# Tune by moving one axis at a time in 1-2cm steps and checking which direction
+# brings the physical contact point closer to the target.
+
+# button_task.py: gripperframe origin -> probe tip that presses the button.
+probe_tip_offset_local_cm: [-4.2, 1.0, -4.1]
+
+# Linear correction to the probe tip's y-offset based on signed left/right marker
+# tilt (perception.handeye_transform.compute_signed_tilt_lr_deg). 0.0 disables it.
+probe_tip_offset_y_slope_cm_per_lr_deg: 0.0
+
+# valve_task.py: gripperframe origin -> point that grips the valve pin.
+valve_tip_offset_local_cm: [-3.0, 1.0, -4.9]

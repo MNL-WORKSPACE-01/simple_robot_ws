@@ -1,0 +1,114 @@
+# Tunable parameters for the SO-101 arm pipeline.
+#
+# Centralizes constants that used to be scattered across yolo_action.py,
+# vision_to_base.py, vision_to_base_move.py and button_press_aruco_guided.py
+# (robot_pipeline/ on the dev PC). Loaded by arm_perception_node.py and
+# arm_task_server.py.
+
+# index: udev symlink path pinned by 99-patrol-arm.rules (vendor:product +
+# ID_V4L_CAPABILITIES=capture, so it always names the arm camera's actual
+# capture node, never its metadata-only sibling or one of this Pi's own
+# ISP/codec video devices). Falls back to a bare int only if the rule isn't
+# installed yet - see arm_perception_node.py's camera open.
+camera:
+  index: /dev/videoArmCam
+  fallback_index: 0
+  width: 1280
+  height: 720
+  fps: 15
+
+# Stage 1: coarse Hailo-YOLO search/align (pan+lift only) before handing off to
+# the ArUco-guided fine stage. Mirrors yolo_action.py's SEARCH/TRACK state machine.
+search:
+  start_pose_deg:
+    shoulder_pan: -2.95
+    shoulder_lift: -73.36
+    elbow_flex: 27.20
+    wrist_flex: 60.00
+    wrist_roll: 2.0
+    gripper: 53.83
+  pan_limit_deg: [-70.0, 70.0]
+  lift_limit_deg: [-90.0, 60.0]
+  # If the target appears on the left side of the image, pan_error is negative.
+  # This arm/camera mount needs a negative pan correction to move the target
+  # toward center; using -1.0 drives away from the target and oscillates.
+  pan_sign: 1.0
+  lift_sign: 1.0
+  scan_pan_limit_deg: 70.0
+  scan_speed_deg: 2.0
+  lift_wave_deg: 3.0
+  scan_sleep_sec: 0.15
+  smooth_steps: 10
+  smooth_dt: 0.015
+  track_sleep_sec: 0.04
+  lost_frame_threshold: 6
+  confidence_threshold: 0.50
+  pan_gain_far: 0.010
+  pan_gain_near: 0.005
+  lift_gain_far: 0.012
+  lift_gain_near: 0.006
+  max_step_far_deg: 2.0
+  max_step_near_deg: 0.7
+  pan_priority_gate_px: 28
+  lift_hold_deadband_px: 10
+
+# Stage 2: ArUco marker detection + base-frame transform (vision_to_base.py).
+aruco:
+  dict_name: "DICT_4X4_50"
+  target_marker_id: 1
+  target_marker_length_m: 0.02
+  aux_marker_id: 3
+  aux_offset_y_m: 0.06
+  right_marker_id: 6
+  right_offset_x_m: 0.064
+  max_reproj_error_px: 3.0
+
+# Stage 3: pybullet IK + staged pre-target/contact moves (vision_to_base_move.py).
+motion:
+  pretarget_offset_m: 0.06
+  pretarget_steps: 60
+  pretarget_dt: 0.04
+  contact_steps: 80
+  contact_dt: 0.05
+  contact_gripper_deg: 0.0
+  home_steps: 60
+  home_dt: 0.04
+
+# Button task overrides (button_press_aruco_guided.py).
+button:
+  coarse_align_threshold_x_px: 60
+  coarse_align_threshold_y_px: 100
+  # ~2s at search.track_sleep_sec=0.04s/tick - require the YOLO bbox (or, via
+  # run_coarse_search_and_align's get_handoff_target, the ArUco marker) to
+  # stay aligned for a couple seconds before handing off to the ArUco stage,
+  # instead of 2 ticks (~80ms) which could catch it mid-settle.
+  coarse_align_hold_frames: 50
+  prepress_backoff_m: 0.040
+  press_travel_m: 0.020
+
+# Valve task overrides (button_press_aruco_guided.py run_valve_hole_contact()).
+valve:
+  # Loose on purpose, same reasoning as button.coarse_align_* - the ArUco
+  # fine stage re-centers precisely anyway. valve_task.py used to borrow
+  # search.align_threshold_x_px/y_px (22/85px, hold 5) which is tight enough
+  # that ordinary detection jitter kept missing it, so confidence/lost_frames
+  # logic in run_coarse_search_and_align kept dropping back into a full
+  # SEARCH sweep (visible as the arm swinging pan side to side) instead of
+  # ever handing off to ArUco tracking.
+  coarse_align_threshold_x_px: 60
+  coarse_align_threshold_y_px: 100
+  coarse_align_hold_frames: 2
+  marker_id: 1
+  marker_length_m: 0.02
+  preinsert_backoff_m: 0.035
+  insert_travel_m: 0.010
+  grip_insert_gripper_deg: 23.0
+  rotate_deg: 90.0
+  rotate_steps: 40
+  rotate_dt: 0.04
+  hole_hough:
+    dp: 1.2
+    param1: 80
+    param2: 20
+    min_radius_ratio: 0.04
+    max_radius_ratio: 0.25

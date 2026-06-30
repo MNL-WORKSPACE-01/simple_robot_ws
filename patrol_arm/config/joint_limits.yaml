@@ -1,0 +1,15 @@
+# Hardware-validated joint limits for the SO-101 arm.
+#
+# These come from the original gui_control.py LIMITS table, tuned by hand on the
+# physical robot. They are intentionally not identical to urdf/so101.urdf's <limit>
+# tags (e.g. shoulder_lift is wider here) - PyBullet IK in arm_kinematics.py still
+# uses the URDF limits for solving, but arm_safety.py enforces *this* file for
+# home-pose checks and any commanded pose, since it reflects what the servos can
+# actually do safely.
+hardware_deg:
+  shoulder_pan: [-120.0, 120.0]
+  shoulder_lift: [-120.0, 120.0]
+  elbow_flex: [-120.0, 120.0]
+  wrist_flex: [-120.0, 93.0]
+  wrist_roll: [-90.0, 85.0]
+  gripper: [0.0, 100.0]

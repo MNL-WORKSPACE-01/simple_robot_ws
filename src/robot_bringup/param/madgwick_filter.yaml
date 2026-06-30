@@ -1,0 +1,24 @@
+imu_filter_madgwick_node:
+  ros__parameters:
+    # 자기계 없음 — MPU6050은 자력계 미탑재
+    use_mag: false
+
+    # 월드 프레임: ENU (East-North-Up) 표준
+    world_frame: "enu"
+
+    # TF 발행은 EKF가 담당
+    publish_tf: false
+
+    # Madgwick gain: 작을수록 자이로 의존(빠른 응답), 클수록 가속도계 의존(중력 보정 강함)
+    # 모터 진동이 있는 환경에서 0.01 ~ 0.05 권장
+    gain: 0.01
+
+    # 자이로 드리프트 보정 — 하드웨어 캘리브레이션 완료 시 0으로 설정
+    zeta: 0.001
+
+    # 중력 벡터 제거는 EKF(robot_localization)에서 처리
+    remove_gravity_vector: false
+
+    # orientation_covariance = 0 방지 — EKF가 IMU 방향을 과신하는 문제 예방
+    # 표준편차 0.05 rad ≈ 약 3도 불확실도
+    orientation_stddev: 0.05

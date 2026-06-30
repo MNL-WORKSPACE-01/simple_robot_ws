@@ -1,0 +1,47 @@
+<launch>
+  <arg name="port"                            default="8765" />
+  <arg name="debug"                           default="false" />
+  <arg name="address"                         default="0.0.0.0" />
+  <arg name="tls"                             default="false" />
+  <arg name="certfile"                        default="" />
+  <arg name="keyfile"                         default="" />
+  <!-- Keep Foxglove light enough for RPi5 while Nav2 is running. Avoid broad
+       costmap regexes and high-rate IMU/raw streams unless explicitly needed. -->
+  <arg name="topic_whitelist"                 default="['/tf', '/tf_static', '/rosout', '/diagnostics', '/robot_description', '/joint_states', '/map', '/map_metadata', '/amcl_pose', '/initialpose', '/initialpose_amcl', '/move_base_simple/goal', '/cmd_vel', '/cmd_vel_nav', '/cmd_vel_smoothed', '/wheel_odom', '/odometry/filtered', '/scan', '/scan_filtered', '/scan_localization', '/plan', '/plan_smoothed', '/received_global_plan', '/lookahead_point', '/curvature_lookahead_point', '/lookahead_collision_arc', '/collision_monitor/.*', '/global_costmap/costmap', '/global_costmap/published_footprint', '/local_costmap/costmap', '/local_costmap/published_footprint', '/camera/color/image_raw/compressed', '/camera/color/camera_info', '/camera/depth/camera_info', '/camera/depth_filter_status', '/camera/scan']" />
+  <arg name="param_whitelist"                 default="['/foxglove_bridge/.*']" />
+  <arg name="service_whitelist"               default="['/foxglove_bridge/.*']" />
+  <arg name="client_topic_whitelist"          default="['/initialpose', '/initialpose_amcl', '/move_base_simple/goal']" />
+  <arg name="min_qos_depth"                   default="1" />
+  <arg name="max_qos_depth"                   default="10" />
+  <arg name="num_threads"                     default="2" />
+  <arg name="send_buffer_limit"               default="2000000" />
+  <arg name="use_sim_time"                    default="false" />
+  <arg name="capabilities"                    default="[clientPublish,connectionGraph,assets]" />
+  <arg name="include_hidden"                  default="false" />
+  <arg name="publish_client_count"            default="false" />
+  <arg name="asset_uri_allowlist"             default="['^package://(?:[-\\w%]+/)*[-\\w%.]+\\.(?:dae|fbx|glb|gltf|jpeg|jpg|mtl|obj|png|stl|tif|tiff|urdf|webp|xacro)$']" />  <!-- Needs double-escape -->
+  <arg name="ignore_unresponsive_param_nodes" default="true" />
+
+  <node pkg="foxglove_bridge" exec="foxglove_bridge">
+    <param name="port"                            value="$(var port)" />
+    <param name="debug"                           value="$(var debug)" />
+    <param name="address"                         value="$(var address)" />
+    <param name="tls"                             value="$(var tls)" />
+    <param name="certfile"                        value="$(var certfile)" />
+    <param name="keyfile"                         value="$(var keyfile)" />
+    <param name="topic_whitelist"                 value="$(var topic_whitelist)" />
+    <param name="service_whitelist"               value="$(var service_whitelist)" />
+    <param name="param_whitelist"                 value="$(var param_whitelist)" />
+    <param name="client_topic_whitelist"          value="$(var client_topic_whitelist)" />
+    <param name="min_qos_depth"                   value="$(var min_qos_depth)" />
+    <param name="max_qos_depth"                   value="$(var max_qos_depth)" />
+    <param name="num_threads"                     value="$(var num_threads)" />
+    <param name="send_buffer_limit"               value="$(var send_buffer_limit)" />
+    <param name="use_sim_time"                    value="$(var use_sim_time)" />
+    <param name="capabilities"                    value="$(var capabilities)" />
+    <param name="include_hidden"                  value="$(var include_hidden)" />
+    <param name="asset_uri_allowlist"             value="$(var asset_uri_allowlist)" />
+    <param name="publish_client_count"            value="$(var publish_client_count)" />
+    <param name="ignore_unresponsive_param_nodes" value="$(var ignore_unresponsive_param_nodes)" />
+  </node>
+</launch>

@@ -1,0 +1,42 @@
+{
+  "image_width": 1280,
+  "image_height": 720,
+  "camera_index": 1,
+  "camera_matrix": [
+    [
+      1062.4638688212162,
+      0.0,
+      622.0365343271089
+    ],
+    [
+      0.0,
+      1064.7785542993213,
+      384.1193030208797
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_coeffs": [
+    0.20658484093697835,
+    -0.649436968461374,
+    0.010872653078076515,
+    0.00883897255699812,
+    0.7442741454359205
+  ],
+  "rms_reprojection_error_px": 0.7180217067193986,
+  "mean_view_reprojection_error_px": 0.6618445364610517,
+  "max_view_reprojection_error_px": 1.4315815312501499,
+  "capture_count_before_outlier_filter": 25,
+  "capture_count_used": 25,
+  "board": {
+    "squares_x": 11,
+    "squares_y": 8,
+    "square_length_m": 0.02,
+    "marker_length_m": 0.015,
+    "aruco_dictionary": "DICT_4X4_50"
+  },
+  "notes": "Use this calibration only at the saved image resolution. If the camera resolution, digital zoom, or optics change, recalibrate."
+}

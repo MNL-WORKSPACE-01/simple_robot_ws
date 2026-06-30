@@ -1,0 +1,36 @@
+ydlidar_ros2_driver_node:
+  ros__parameters:
+    # 장치 설정 (by-path: ttyUSB0/1 은 동일 CP2102라 by-id로 구분 불가.
+    # DEBUG_RAW_ODOM.md 실측 + robot.launch.py 코드 기준: usb-0:2=ESP32, usb-0:1=LiDAR)
+    port: /dev/serial/by-path/platform-xhci-hcd.0-usb-0:1:1.0-port0
+    frame_id: lidar_link
+    baudrate: 230400
+    lidar_type: 1
+    device_type: 0
+    sample_rate: 9
+    frequency: 10.0
+
+    # 스캔 범위 (G4 데이터시트: range_min 0.28m(@9kHz 최소 측정거리),
+    # range_max 10.0m(실내 SLAM 실사용 현실 거리, 데이터시트 16m는 이상조건 값))
+    angle_max: 180.0
+    angle_min: -180.0
+    range_max: 10.0
+    range_min: 0.28
+
+    # 강도
+    intensity: true
+    intensity_bit: 10
+
+    # 동작 설정
+    # reversion(전후 180도 반전)은 이 로봇의 LiDAR 마운팅 방향이 safepatrol_ws와
+    # 달라 false로 둠 (+x/-x 반전 문제 수정). inverted(좌우 반전)는 그대로 유지.
+    reversion: false
+    inverted: true
+    auto_reconnect: true
+    isSingleChannel: false
+    fixed_resolution: true
+    support_motor_dtr: false
+    invalid_range_is_inf: false
+    ignore_array: ""
+    abnormal_check_count: 4
+    debug: false

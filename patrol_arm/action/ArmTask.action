@@ -1,0 +1,10 @@
+# Run one autonomous arm task: button press or valve rotate.
+# task_type: "button" | "valve"
+string task_type
+---
+bool success
+string message
+---
+# stage: one of "searching", "aligning", "tracking", "pretarget", "contact",
+# "rotating", "homing" - published as the corresponding step starts.
+string stage

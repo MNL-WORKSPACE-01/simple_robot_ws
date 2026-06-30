@@ -1,0 +1,64 @@
+<!--
+  Ackermann 전용 NavigateThroughPoses BT.
+  제자리 회전(Spin)을 제거하고, 막혔을 때 짧은 BackUp으로 복구한다.
+-->
+<root BTCPP_format="4" main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="10" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <ProgressCheckerSelector selected_progress_checker="{selected_progress_checker}" default_progress_checker="progress_checker" topic_name="progress_checker_selector"/>
+        <GoalCheckerSelector selected_goal_checker="{selected_goal_checker}" default_goal_checker="general_goal_checker" topic_name="goal_checker_selector"/>
+        <ControllerSelector selected_controller="{selected_controller}" default_controller="FollowPath" topic_name="controller_selector"/>
+        <PlannerSelector selected_planner="{selected_planner}" default_planner="GridBased" topic_name="planner_selector"/>
+        <RateController hz="0.7">
+          <RecoveryNode number_of_retries="2" name="ComputePathThroughPoses">
+            <ReactiveSequence>
+              <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="0.05" input_waypoint_statuses="{waypoint_statuses}" output_waypoint_statuses="{waypoint_statuses}"/>
+              <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="{selected_planner}" error_code_id="{compute_path_error_code}" error_msg="{compute_path_error_msg}"/>
+            </ReactiveSequence>
+            <Sequence>
+              <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
+              <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+            </Sequence>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+          <FollowPath path="{path}" controller_id="{selected_controller}" error_code_id="{follow_path_error_code}" error_msg="{follow_path_error_msg}" goal_checker_id="{selected_goal_checker}" progress_checker_id="{selected_progress_checker}"/>
+          <Sequence>
+            <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
+            <Fallback name="BackupOrForwardFromController">
+              <BackUp backup_dist="0.18" backup_speed="0.12" time_allowance="2.4" error_code_id="{backup_error_code}" error_msg="{backup_error_msg}"/>
+              <DriveOnHeading dist_to_travel="0.18" speed="0.08" time_allowance="3.0" error_code_id="{drive_on_heading_error_code}" error_msg="{drive_on_heading_error_msg}"/>
+            </Fallback>
+          </Sequence>
+        </RecoveryNode>
+      </PipelineSequence>
+      <Sequence>
+        <Fallback>
+          <WouldAControllerRecoveryHelp error_code="{follow_path_error_code}"/>
+          <WouldAPlannerRecoveryHelp error_code="{compute_path_error_code}"/>
+        </Fallback>
+        <ReactiveFallback name="RecoveryFallback">
+          <GoalUpdated/>
+          <RoundRobin name="RecoveryActions">
+            <Sequence name="ClearAndBackup1">
+              <ClearEntireCostmap name="ClearLocalCostmap" service_name="local_costmap/clear_entirely_local_costmap"/>
+              <ClearEntireCostmap name="ClearGlobalCostmap" service_name="global_costmap/clear_entirely_global_costmap"/>
+              <Fallback name="BackupOrForward1">
+                <BackUp backup_dist="0.24" backup_speed="0.12" time_allowance="3.0" error_code_id="{backup_error_code}" error_msg="{backup_error_msg}"/>
+                <DriveOnHeading dist_to_travel="0.18" speed="0.08" time_allowance="3.0" error_code_id="{drive_on_heading_error_code}" error_msg="{drive_on_heading_error_msg}"/>
+                <Wait wait_duration="0.5" error_code_id="{wait_error_code}" error_msg="{wait_error_msg}"/>
+              </Fallback>
+            </Sequence>
+            <Wait wait_duration="1.0" error_code_id="{wait_error_code}" error_msg="{wait_error_msg}"/>
+            <Fallback name="BackupOrForward2">
+              <BackUp backup_dist="0.32" backup_speed="0.12" time_allowance="3.8" error_code_id="{backup_error_code}" error_msg="{backup_error_msg}"/>
+              <DriveOnHeading dist_to_travel="0.22" speed="0.08" time_allowance="3.4" error_code_id="{drive_on_heading_error_code}" error_msg="{drive_on_heading_error_msg}"/>
+              <Wait wait_duration="0.5" error_code_id="{wait_error_code}" error_msg="{wait_error_msg}"/>
+            </Fallback>
+          </RoundRobin>
+        </ReactiveFallback>
+      </Sequence>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>
